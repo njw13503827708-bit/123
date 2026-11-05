@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ozon 数据驱动精铺"
+  short_description: "真实数据选品、商品图与俄语链接优化工作流"
+  default_prompt: "Use $ozon-data-driven-listing to analyze an Ozon product opportunity with traceable evidence."

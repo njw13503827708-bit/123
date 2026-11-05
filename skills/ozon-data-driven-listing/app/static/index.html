@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ozon 精铺工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .copy-block{position:relative;margin:6px 0 14px}
+    .copy-block textarea{width:100%;min-height:96px;font:12px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;background:#fff;border:1px solid #d7dce3;border-radius:8px;padding:10px}
+    .copy-block .copy-btn{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 10px}
+    .prompt-card{border:1px solid #d7dce3;border-radius:10px;padding:10px 12px;margin:10px 0;background:#fafbfc}
+    .prompt-card h4{margin:0 0 6px;font-size:13px}
+    .module-list{margin:0;padding-left:18px}
+    .module-list li{margin:2px 0}
+    .char-ok{color:#0a7d32;font-weight:600}
+    .char-bad{color:#c0392b;font-weight:600}
+    .llm-badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#e8f1ff;color:#1a5fb4;margin-left:6px}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span>Ozon</span> 精铺工作台</div>
+    <div class="runtime"><i></i> 本地运行 <button id="healthButton" class="icon-button" aria-label="检查运行配置">⚙</button></div>
+  </header>
+  <div class="shell">
+    <nav class="sidebar" aria-label="工作模式">
+      <button class="nav-item" data-view="scan"><span>⌕</span>市场扫描</button>
+      <button class="nav-item active" data-view="analysis"><span>▥</span>深度选品</button>
+      <button class="nav-item" data-view="listing"><span>↗</span>打造链接</button>
+      <button class="nav-item" data-view="diagnostics"><span>▤</span>链接诊断</button>
+    </nav>
+    <main>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+
+      <section id="quickUpload" class="quick-card" aria-labelledby="quickUploadTitle">
+        <div class="page-head">
+          <div><h1 id="quickUploadTitle">直接上传产品图 + 标题</h1><p>上传中文产品照片并输入标题，自动生成 Ozon 上架文案并发布预览。</p></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-main">
+            <label class="drop-zone" id="quickDrop">
+              <input id="quickImages" type="file" accept="image/*" multiple>
+              <span class="drop-icon">＋</span>
+              <span class="drop-hint">拖拽图片到此处，或点击选择（可多选）</span>
+            </label>
+            <div id="quickThumbs" class="thumb-grid"></div>
+            <label>中文标题（必填）<input id="quickTitle" placeholder="例如：加厚不锈钢收纳箱 30L"></label>
+            <label>价格（可选，留空用后端默认）<input id="quickPrice" type="number" min="0" step="1" placeholder="999"></label>
+          </div>
+          <aside class="control-rail">
+            <button id="quickGenerate" class="button full">生成 Ozon 文案</button>
+            <p class="hint">图片与标题都在本地处理；俄语文案由云服务免密钥模型按 OZON 7 模块规范生成（标题≤130字符、标签#_格式、禁供货与促销内容）。上传图片后即可生成，未上传也能只出文案。</p>
+          </aside>
+        </div>
+        <div id="quickResult" class="result empty-state">生成的文案草案会显示在这里。</div>
+        <div id="quickActions" class="head-actions" hidden>
+          <button id="quickPublishPreview" class="button">发布预览</button>
+          <button id="quickPublishConfirm" class="button secondary">确认发布</button>
+        </div>
+        <div id="quickPublishResult" class="result empty-state">发布预览结果会显示在这里，不会真的提交。</div>
+      </section>
+
+      <section id="scan" class="view" aria-labelledby="scanTitle">
+        <div class="page-head">
+          <div><h1 id="scanTitle">市场扫描</h1><p>导入公开市场或卖家自有数据，保留来源与采集时间。</p></div>
+          <label class="button file-button">导入 CSV / JSON<input id="scanFile" type="file" accept=".csv,.json,application/json,text/csv"></label>
+          <div class="head-actions">
+            <button id="scanRun" class="button" disabled>运行筛查</button>
+            <button id="scanToAnalysis" class="button secondary" disabled>生成候选模板</button>
+          </div>
+        </div>
+        <div class="market-row" data-market-group></div>
+        <div class="table-wrap"><table><thead><tr><th>候选商品</th><th>来源</th><th>数据时间</th><th>市场</th><th>标签</th><th>置信度</th></tr></thead><tbody id="scanRows"><tr><td colspan="6" class="empty">等待导入真实数据</td></tr></tbody></table></div>
+        <div id="scanSummary" class="detail empty-state">导入后先运行筛查：去重、合规标记与缺失字段统计。</div>
+      </section>
+
+      <section id="analysis" class="view active" aria-labelledby="analysisTitle">
+        <div class="page-head">
+          <div><h1 id="analysisTitle">候选商品分析</h1><p>证据校验、三情景利润、机会评分和硬性合规闸门。</p></div>
+          <div class="head-actions"><button id="sampleButton" class="button secondary">载入示例</button><label class="button file-button">导入数据<input id="analysisFile" type="file" accept=".json,application/json"></label></div>
+        </div>
+        <div class="market-row" data-market-group></div>
+        <div class="legend" aria-label="证据标签"><span class="tag">事实</span><span class="tag calc">计算</span><span class="tag infer">推测</span></div>
+        <div class="analysis-grid">
+          <div class="work-area">
+            <div class="table-wrap"><table><thead><tr><th>候选商品</th><th>数据时间</th><th>证据</th><th>保守利润率</th><th>机会分</th><th>决定</th></tr></thead><tbody id="candidateRows"><tr><td colspan="6" class="empty">载入示例或导入候选 JSON</td></tr></tbody></table></div>
+            <div id="analysisDetail" class="detail empty-state">结果将在这里显示完整证据链。</div>
+          </div>
+          <aside class="decision-rail">
+            <h2>决策门</h2><div id="decision" class="decision observe">等待数据</div>
+            <dl><div><dt>置信度</dt><dd id="confidence">—</dd></div><div><dt>缺失/排除</dt><dd id="exclusions">—</dd></div></dl>
+            <button id="analyzeButton" class="button full" disabled>运行深度分析</button>
+            <button id="toListingButton" class="button full secondary" disabled>进入链接打造</button>
+            <p class="hint" id="gateHint">只有推荐结果才能进入下一步。</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="listing" class="view" aria-labelledby="listingTitle">
+        <div class="page-head"><div><h1 id="listingTitle">打造链接</h1><p>确认产品事实后，批量生成原创商品图，并产出可导入的上架包。</p></div></div>
+        <div class="form-grid">
+          <div class="form-main">
+            <label>已确认产品事实（JSON）<textarea id="factsInput" rows="8" placeholder='{"name":"收纳箱","material":"PP","dimensions_cm":"30x20x15"}'></textarea></label>
+            <label>关键词证据（JSON 数组）<textarea id="keywordsInput" rows="4" placeholder='[{"term":"контейнер","source":"Ozon 搜索","collected_at":"2026-09-11T10:00:00+03:00"}]'></textarea></label>
+            <label>1688 / Ozon 参考图<input id="referenceImages" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+            <fieldset class="product-fields">
+              <legend>上架信息（生成上架包必填）</legend>
+              <label>Артикул / SKU<input id="articleInput" placeholder="SKU-001"></label>
+              <label>价格（卢布）<input id="priceInput" type="number" min="1" step="1" placeholder="899"></label>
+              <label>品牌<input id="brandInput" placeholder="MyBrand"></label>
+            </fieldset>
+          </div>
+          <aside class="control-rail">
+            <label>目标市场<select id="listingMarket"><option>RU</option><option>KZ</option><option>BY</option><option>KG</option></select></label>
+            <label>创意方向<select id="direction"><option>稳健转化版</option><option>视觉冲击版</option></select></label>
+            <label>图片角色（可多选）<select id="imageRole" multiple size="7"><option>1 主图</option><option>2 核心卖点</option><option>3 使用场景</option><option>4 尺寸/规格</option><option>5 材质/细节</option><option>6 痛点/对比</option><option>7 包装内容物</option></select></label>
+            <button id="generateListing" class="button full">生成俄语链接草案</button>
+            <button id="generateImage" class="button full secondary">批量生成所选商品图</button>
+            <button id="packageButton" class="button full secondary">生成上架包（待确认）</button>
+          </aside>
+        </div>
+        <div id="listingResult" class="result empty-state">生成结果会以草案形式显示，可下载保存。</div>
+        <div id="packageResult" class="result empty-state">上架包会显示导入行预览与待确认清单，不会自动上传。</div>
+      </section>
+
+      <section id="diagnostics" class="view" aria-labelledby="diagnosticsTitle">
+        <div class="page-head"><div><h1 id="diagnosticsTitle">链接诊断</h1><p>只分析卖家自己的数据，输出可逆实验而非因果断言。</p></div></div>
+        <label>指标数据（JSON）<textarea id="metricsInput" rows="9" placeholder='{"impressions":5000,"clicks":120,"cart_adds":24,"orders":6,"returns":1,"ad_spend":300,"ad_revenue":900,"window":"2026-09-01/2026-09-07"}'></textarea></label>
+        <button id="diagnoseButton" class="button">生成实验建议</button>
+        <div id="diagnosticResult" class="result empty-state">等待导入曝光、点击、加购、订单、广告和退货数据。</div>
+      </section>
+    </main>
+  </div>
+  <!-- 云服务公开配置：开通云服务时由 workbuddy_cloud_service 返回的 publicConfig。
+       这两个值都是公开值（publishableKey 本身不含权限，服务端按 Origin 校验），
+       厂商密钥与环境 id 始终留在服务端，不会出现在这里。 -->
+  <script>
+    window.__CLOUD_PUBLIC_CONFIG__ = {
+      endpoint: "https://ozon-listing-workbench-87226.app.workbuddy.host",
+      publishableKey: "wbpk_TA7GI1seSmrXlmgc33EsPl_9HAExwh58DvFOLM8u4RzY0zuQsE9n6wE"
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+  <script src="/cloud-llm.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

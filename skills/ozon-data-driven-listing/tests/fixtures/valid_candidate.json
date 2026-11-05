@@ -1,0 +1,299 @@
+{
+  "synthetic_test_fixture": true,
+  "fixture_notice": "Synthetic test-only values; refresh every market field from live evidence before use.",
+  "candidate_id": "storage-organizer-ru-001",
+  "market": "RU",
+  "collected_at": "2026-09-10T12:00:00+03:00",
+  "evidence": [
+    {
+      "id": "seller-inventory-001",
+      "grade": "A",
+      "kind": "observed",
+      "field": "seller_inventory_units",
+      "value": 120,
+      "source": "Ozon Seller API seller-owned inventory report",
+      "market": "RU",
+      "freshness": "current",
+      "field_completeness": "complete",
+      "collected_at": "2026-09-10T11:45:00+03:00"
+    },
+    {
+      "id": "performance-search-001",
+      "grade": "A",
+      "kind": "observed",
+      "field": "seller_search_term_conversion_rate",
+      "value": 0.12,
+      "source": "Ozon Performance API seller-owned search-term report",
+      "market": "RU",
+      "freshness": "current",
+      "field_completeness": "complete",
+      "collected_at": "2026-09-10T11:46:00+03:00"
+    },
+    {
+      "id": "public-ozon-price-001",
+      "grade": "B",
+      "kind": "observed",
+      "field": "public_listing_price_rub",
+      "value": 1000,
+      "source": "https://www.ozon.ru/product/example-storage-organizer-001/",
+      "market": "RU",
+      "freshness": "current",
+      "field_completeness": "complete",
+      "collected_at": "2026-09-10T11:50:00+03:00"
+    },
+    {
+      "id": "supplier-1688-cost-001",
+      "grade": "B",
+      "kind": "observed",
+      "field": "supplier_procurement_cost",
+      "value": 250,
+      "source": "https://detail.1688.com/offer/example-storage-organizer-001.html",
+      "market": "RU",
+      "freshness": "current",
+      "field_completeness": "complete",
+      "collected_at": "2026-09-10T11:55:00+03:00"
+    },
+    {
+      "id": "public-ozon-review-count-20260827",
+      "grade": "B",
+      "kind": "observed",
+      "field": "public_listing_review_count",
+      "value": 42,
+      "source": "https://www.ozon.ru/product/example-storage-organizer-001/",
+      "market": "RU",
+      "freshness": "historical_snapshot",
+      "field_completeness": "complete",
+      "collected_at": "2026-08-27T11:50:00+03:00"
+    },
+    {
+      "id": "public-ozon-review-count-20260910",
+      "grade": "B",
+      "kind": "observed",
+      "field": "public_listing_review_count",
+      "value": 49,
+      "source": "https://www.ozon.ru/product/example-storage-organizer-001/",
+      "market": "RU",
+      "freshness": "current",
+      "field_completeness": "complete",
+      "collected_at": "2026-09-10T11:50:00+03:00"
+    },
+    {
+      "id": "review-growth-trend-001",
+      "grade": "C",
+      "kind": "inferred",
+      "field": "review_growth_trend",
+      "value": "positive review-count trend inferred from 42 to 49 across two dated public snapshots",
+      "source": "Derived from two retained public Ozon review-count snapshots",
+      "derived_from_evidence_ids": [
+        "public-ozon-review-count-20260827",
+        "public-ozon-review-count-20260910"
+      ],
+      "market": "RU",
+      "freshness": "current",
+      "field_completeness": "partial",
+      "collected_at": "2026-09-10T12:00:00+03:00"
+    }
+  ],
+  "conclusions": [
+    {
+      "text": "Observed seller-owned inventory and a public RU listing price support a testable RU offer.",
+      "strength": "hard",
+      "evidence_ids": [
+        "seller-inventory-001",
+        "public-ozon-price-001"
+      ]
+    },
+    {
+      "text": "The review trend appears positive but remains an inference requiring continued snapshots.",
+      "strength": "tentative",
+      "evidence_ids": [
+        "review-growth-trend-001"
+      ]
+    }
+  ],
+  "profit_input": {
+    "sale_price": 1000,
+    "procurement": 250,
+    "first_mile": 50,
+    "last_mile": 100,
+    "commission_rate": 0.15,
+    "ad_rate": 0.08,
+    "return_loss_rate": 0.03,
+    "currency_buffer_rate": 0.02
+  },
+  "selection_input": {
+    "dimensions": {
+      "market_demand": 80,
+      "competition_opportunity": 70,
+      "profit_space": 75,
+      "growth_trend": 65,
+      "content_opportunity": 80,
+      "supply_chain": 75,
+      "ad_feasibility": 60,
+      "risk_control": 90
+    },
+    "conservative_margin_rate": 0.2272,
+    "flags": {
+      "food": false,
+      "medicine": false,
+      "liquid": false,
+      "powder": false,
+      "battery_powered": false,
+      "ip_risk": false,
+      "mandatory_certification": false,
+      "certification_unknown": false,
+      "cost_inputs_missing": false
+    },
+    "confidence": 0.85
+  },
+  "market_context": {
+    "RU": {
+      "profit_input": {
+        "sale_price": 1000,
+        "procurement": 250,
+        "first_mile": 50,
+        "last_mile": 100,
+        "commission_rate": 0.15,
+        "ad_rate": 0.08,
+        "return_loss_rate": 0.03,
+        "currency_buffer_rate": 0.02
+      },
+      "selection_input": {
+        "dimensions": {
+          "market_demand": 80,
+          "competition_opportunity": 70,
+          "profit_space": 75,
+          "growth_trend": 65,
+          "content_opportunity": 80,
+          "supply_chain": 75,
+          "ad_feasibility": 60,
+          "risk_control": 90
+        },
+        "conservative_margin_rate": 0.2272,
+        "flags": {
+          "food": false,
+          "medicine": false,
+          "liquid": false,
+          "powder": false,
+          "battery_powered": false,
+          "ip_risk": false,
+          "mandatory_certification": false,
+          "certification_unknown": false,
+          "cost_inputs_missing": false
+        },
+        "confidence": 0.85
+      }
+    },
+    "KZ": {
+      "profit_input": {
+        "sale_price": 1000,
+        "procurement": 250,
+        "first_mile": 50,
+        "last_mile": 100,
+        "commission_rate": 0.15,
+        "ad_rate": 0.08,
+        "return_loss_rate": 0.03,
+        "currency_buffer_rate": 0.02
+      },
+      "selection_input": {
+        "dimensions": {
+          "market_demand": 80,
+          "competition_opportunity": 70,
+          "profit_space": 75,
+          "growth_trend": 65,
+          "content_opportunity": 80,
+          "supply_chain": 75,
+          "ad_feasibility": 60,
+          "risk_control": 90
+        },
+        "conservative_margin_rate": 0.2272,
+        "flags": {
+          "food": false,
+          "medicine": false,
+          "liquid": false,
+          "powder": false,
+          "battery_powered": false,
+          "ip_risk": false,
+          "mandatory_certification": false,
+          "certification_unknown": false,
+          "cost_inputs_missing": false
+        },
+        "confidence": 0.85
+      }
+    },
+    "BY": {
+      "profit_input": {
+        "sale_price": 1000,
+        "procurement": 250,
+        "first_mile": 50,
+        "last_mile": 100,
+        "commission_rate": 0.15,
+        "ad_rate": 0.08,
+        "return_loss_rate": 0.03,
+        "currency_buffer_rate": 0.02
+      },
+      "selection_input": {
+        "dimensions": {
+          "market_demand": 80,
+          "competition_opportunity": 70,
+          "profit_space": 75,
+          "growth_trend": 65,
+          "content_opportunity": 80,
+          "supply_chain": 75,
+          "ad_feasibility": 60,
+          "risk_control": 90
+        },
+        "conservative_margin_rate": 0.2272,
+        "flags": {
+          "food": false,
+          "medicine": false,
+          "liquid": false,
+          "powder": false,
+          "battery_powered": false,
+          "ip_risk": false,
+          "mandatory_certification": false,
+          "certification_unknown": false,
+          "cost_inputs_missing": false
+        },
+        "confidence": 0.85
+      }
+    },
+    "KG": {
+      "profit_input": {
+        "sale_price": 1000,
+        "procurement": 250,
+        "first_mile": 50,
+        "last_mile": 100,
+        "commission_rate": 0.15,
+        "ad_rate": 0.08,
+        "return_loss_rate": 0.03,
+        "currency_buffer_rate": 0.02
+      },
+      "selection_input": {
+        "dimensions": {
+          "market_demand": 80,
+          "competition_opportunity": 70,
+          "profit_space": 75,
+          "growth_trend": 65,
+          "content_opportunity": 80,
+          "supply_chain": 75,
+          "ad_feasibility": 60,
+          "risk_control": 90
+        },
+        "conservative_margin_rate": 0.2272,
+        "flags": {
+          "food": false,
+          "medicine": false,
+          "liquid": false,
+          "powder": false,
+          "battery_powered": false,
+          "ip_risk": false,
+          "mandatory_certification": false,
+          "certification_unknown": false,
+          "cost_inputs_missing": false
+        },
+        "confidence": 0.85
+      }
+    }
+  }
+}
