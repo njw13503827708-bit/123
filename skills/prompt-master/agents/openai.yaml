@@ -1,0 +1,4 @@
+interface:
+  display_name: "提示词专家 · LangGPT"
+  short_description: "将口语需求整理成可复制的提示词，保留原意、澄清歧义并检查验收标准"
+  default_prompt: "请用 $prompt-master 把我的需求整理成可直接交给 Agent 的提示词。"
